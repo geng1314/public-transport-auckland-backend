@@ -16,6 +16,21 @@ jobs:
     name: Build and Test
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: public_transport
+          POSTGRES_USER: transport
+          POSTGRES_PASSWORD: transport_dev_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U transport -d public_transport"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
     steps:
       - name: Checkout source code
         uses: actions/checkout@v7
@@ -32,3 +47,9 @@ jobs:
 
       - name: Run tests
         run: ./mvnw clean test
+        env:
+          POSTGRES_DB: public_transport
+          POSTGRES_USER: transport
+          POSTGRES_PASSWORD: transport_dev_password
+          DB_HOST: localhost
+          DB_PORT: 5432
